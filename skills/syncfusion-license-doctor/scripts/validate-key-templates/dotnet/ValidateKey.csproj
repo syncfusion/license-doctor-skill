@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Checks a Syncfusion license key with Syncfusion's own validator. -->
+  <!-- Run from a folder containing syncfusion-license.txt: use dotnet run with the project path, SyncfusionVersion, and the platform names, e.g. UIComponent PDFViewer. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants Condition="'$(SyncfusionVersion)' != '' And $([MSBuild]::VersionGreaterThanOrEquals('$(SyncfusionVersion)', '34.1.29'))">$(DefineConstants);SYNCFUSION_ARRAY_VALIDATION_API</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Syncfusion.Licensing" Version="$(SyncfusionVersion)" />
+  </ItemGroup>
+  <Target Name="RequireSyncfusionVersion" BeforeTargets="Restore">
+    <Error Condition="'$(SyncfusionVersion)' == ''" Text="Pass the installed Syncfusion version, for example: -p:SyncfusionVersion=35.2.15" />
+  </Target>
+</Project>
