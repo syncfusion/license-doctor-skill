@@ -96,7 +96,7 @@ Typical case: a PDF Viewer app where the user uploads a Word/Excel/PowerPoint/im
 4. **Do not blame the wrong layer.** For this text, do not suggest regenerating the key, changing the npm version, or adding `ej2-base` fixes unless the scanner finds them in the user's own project and the server registration is already proven correct.
 5. **Validate the key per server platform (Step 2)** using the platforms the server actually uses (for example `PDF`, `WordToPDF`, `ExcelToPDF`, `PowerPointToPDF`). A "not valid" line for a platform the server does not use (for example `Blazor`) is not the cause; say so rather than reporting the key as broken.
 6. **Never write the key into code.** Supply it to the server from an environment variable or secret store. A code change alone does not fix anything, so do not edit the registration until you know where the key will come from:
-   - **Check first whether the user already has the variable or secret.** Look in the service's `launchSettings.json`, `appsettings*.json`, user-secrets, `.env` files, and the shell (`echo %NAME%` on Windows, `echo $NAME` elsewhere). Never print the value; report only "set" or "not set".
+   - **Check first whether the user already has the variable or secret.** Check by name only, in a way that never outputs a value. For the shell, use a test that prints only the word set or not set (PowerShell: `if ($env:NAME) {'set'} else {'not set'}`; bash: `[ -n "${NAME:-}" ] && echo set || echo "not set"`). Never run `echo %NAME%`, `echo $NAME`, `printenv`, `set` or `env`. For `launchSettings.json`, `appsettings*.json` and `.env` files, do not open or display them; search for the variable name with `grep -l` or `grep -c` (file names or counts only, never matching lines). Do not run `dotnet user-secrets list`; ask the user whether the secret exists. Report only "set" or "not set". If a key value ever appears in tool output, do not repeat it and tell the user to rotate that key.
    - **Already set under a name the user uses:** wire the registration to that exact name. Do not invent a new name.
    - **Not set, or you cannot tell:** do not assume. Either leave the code unchanged and give the instructions below, or ask the user which approach they prefer before editing. If you do edit (for example with a name you chose), say clearly that you chose the name and that the fix does nothing until the user sets it.
    - **Always tell the user the next steps in the same message**, because they cannot know them from the code change:
@@ -196,7 +196,7 @@ The default is read-only. Diagnosing (running the app, the scanner and the key c
 Fix critical findings first, then errors, then warnings. For each:
 
 1. Explain the evidence line in plain words (what is wrong and why it causes the symptom). Use `references/findings.md` for detail and `references/registration-by-platform.md` for the correct registration place.
-2. Edit only as the rules above allow, and ask separately before deleting anything (`node_modules`, lockfiles, caches) or editing files outside the project.
+2. Edit only as the rules above allow, and never delete `node_modules`, lockfiles or caches, or edit files outside the project, yourself; give the user the commands to run.
 3. Re-run the scanner. Because only one banner shows at a time, repeat until no blocking finding remains.
 
 Then report the `EDITIONS-NEEDED` result if present: list which components need which edition (`references/edition-matrix.md`) as information only. Do not ask which editions the user selected, and never ask for the key itself. Whether the key has those editions is a key issue the user checks in their Syncfusion account.
@@ -222,7 +222,7 @@ Give the user these steps, in this order:
 4. Run the key activation again (`npx syncfusion-license activate`), or start the app if the key is registered with `registerLicense`.
 5. Start the app and reload in a fresh browser session (hard refresh or a private window).
 
-Follow the "ask before deleting" rule above: show these steps, and delete only after the user agrees. On Windows, the same folders can be removed in File Explorer or with `rmdir /s /q <folder>`.
+You do not run these deletions, reinstalls or environment changes (`setx`, `export`, `dotnet user-secrets set`) yourself. Show the exact commands and let the user run them. On Windows, the same folders can be removed in File Explorer or with `rmdir /s /q <folder>`.
 
 ## Step 5 — Hand over to support
 
